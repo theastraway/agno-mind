@@ -34,9 +34,11 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
-      - run: uv sync --group test --resolution lowest-direct
-      - run: uv run python -c "import agno, importlib.metadata as m; print('agno', m.version('agno'))"
-      - run: uv run pytest tests/unit_tests -q --disable-socket --allow-unix-socket
+      # Pin only the runtime floors; test tools stay current.
+      - run: uv sync --group test
+      - run: uv pip install "agno==2.5.0" "httpx==0.27.0"
+      - run: uv run --no-sync python -c "import importlib.metadata as m; print('agno', m.version('agno'), 'httpx', m.version('httpx'))"
+      - run: uv run --no-sync pytest tests/unit_tests -q --disable-socket --allow-unix-socket
 
   live:
     # Live smoke test against the real MIND API with a throwaway test account.
